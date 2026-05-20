@@ -1,0 +1,28 @@
+# Data — raw inputs are never committed
+data/raw/*
+data/processed/*
+
+# Keep directory structure
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Notebook outputs
+notebooks/.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+
+# Figures output (regenerate via generate_figures.py)
+visualizations/figures/*
+!visualizations/figures/.gitkeep
+
+# OS
+.DS_Store

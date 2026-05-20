@@ -1,0 +1,25 @@
+# Data & geospatial
+pandas>=2.0
+geopandas>=0.14
+osmnx>=1.9
+shapely>=2.0
+pyproj>=3.6
+
+# ML
+xgboost>=2.0
+lightgbm>=4.0
+scikit-learn>=1.4
+shap>=0.45
+
+# Visualization
+matplotlib>=3.8
+seaborn>=0.13
+contextily>=1.6
+folium>=0.16
+
+# Dashboard
+streamlit>=1.35
+
+# Notebooks
+jupyter>=1.0
+ipykernel>=6.0
