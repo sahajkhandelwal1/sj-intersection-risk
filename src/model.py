@@ -18,6 +18,8 @@ FEATURE_COLS = [
     "school_proximity_m",
     "speed_limit",
     "road_class_encoded",
+    "signal_gap",
+    "school_risk",
 ]
 
 TARGET_COL = "weighted_severity"
