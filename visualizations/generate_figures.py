@@ -31,6 +31,19 @@ def load_data() -> gpd.GeoDataFrame:
     return gpd.read_file(path)
 
 
+def load_shap() -> tuple[np.ndarray, list[str]] | None:
+    """Load cached SHAP values written by pipeline.py, or return None if absent."""
+    import json
+
+    vals_path = PROCESSED / "shap_values.npy"
+    names_path = PROCESSED / "shap_feature_names.json"
+    if not vals_path.exists() or not names_path.exists():
+        return None
+    shap_values = np.load(vals_path)
+    feature_names = json.loads(names_path.read_text())
+    return shap_values, feature_names
+
+
 def fig_choropleth(gdf: gpd.GeoDataFrame) -> None:
     """City-wide risk choropleth map."""
     gdf_web = gdf.to_crs("EPSG:3857")
@@ -108,7 +121,12 @@ def main() -> None:
     fig_top20(gdf)
     fig_equity_overlay(gdf)
 
-    # SHAP figures require re-running explain() — skip if shap_values not cached
+    shap_data = load_shap()
+    if shap_data is not None:
+        fig_shap_summary(*shap_data)
+    else:
+        print("Skipping SHAP figure — run the pipeline first to cache SHAP values.")
+
     print("All figures generated.")
 
 
