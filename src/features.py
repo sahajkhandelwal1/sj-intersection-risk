@@ -77,3 +77,50 @@ def normalize_by_adt(features: pd.DataFrame, adt: pd.DataFrame) -> pd.DataFrame:
     adt_safe = merged["adt"].replace(0, np.nan)
     merged["crash_rate"] = merged["crash_count"] / adt_safe
     return merged
+
+
+def compute_school_features(
+    intersections: gpd.GeoDataFrame,
+    schools: gpd.GeoDataFrame,
+    proximity_threshold_m: float = 300.0,
+) -> pd.DataFrame:
+    """Compute distance to nearest school for each intersection.
+
+    Returns columns: intersection_idx, school_proximity_m, near_school.
+    """
+    from src.utils import CRS_PROJECTED
+
+    inters_proj = intersections[["geometry"]].to_crs(CRS_PROJECTED)
+    schools_proj = schools[["geometry"]].to_crs(CRS_PROJECTED)
+
+    nearest = gpd.sjoin_nearest(
+        inters_proj,
+        schools_proj,
+        how="left",
+        distance_col="school_proximity_m",
+    )
+    nearest = nearest[~nearest.index.duplicated(keep="first")]
+
+    return pd.DataFrame(
+        {
+            "intersection_idx": nearest.index,
+            "school_proximity_m": nearest["school_proximity_m"].values,
+            "near_school": (nearest["school_proximity_m"] <= proximity_threshold_m).values,
+        }
+    )
+
+
+def compute_composite_features(features: pd.DataFrame) -> pd.DataFrame:
+    """Add engineered composite features derived from existing columns."""
+    features = features.copy()
+
+    crash_rate = features.get("crash_rate", pd.Series(0, index=features.index)).fillna(0)
+    has_signal = features.get("has_signal", pd.Series(0, index=features.index)).fillna(0)
+    weighted_sev = features.get("weighted_severity", pd.Series(0, index=features.index)).fillna(0)
+    near_school = features.get("near_school", pd.Series(False, index=features.index)).fillna(False)
+
+    # High traffic volume with no signal → elevated risk
+    features["signal_gap"] = crash_rate * (1 - has_signal)
+    # Crashes near schools carry a 1.5× severity penalty
+    features["school_risk"] = weighted_sev * near_school.map({True: 1.5, False: 1.0})
+    return features
